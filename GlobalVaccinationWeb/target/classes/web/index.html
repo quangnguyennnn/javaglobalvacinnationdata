@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Vaccination Data</title>
+  <link rel="stylesheet" href="./css/index.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <i class="fa-solid fa-globe"></i> Global Vaccination Data
+    </div>
+    <nav class="menu">
+        <a href="index.html">Home</a>
+        <a href="dataFilter.html">Vaccination Rates</a>
+        <a href="statistic.html">Statistic</a>
+        <a href="aboutUs.html">About Us</a>
+      <button class="export-btn">Export Data</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <img src="images/global.png" alt="World map background" class="map-bg">
+
+    <div class="hero-content">
+      <h1>Explore Global <br> Vaccination Data</h1>
+      <p>Prevent Infections Disease</p>
+    </div>
+
+    <div class="search-bar">
+      <div class="search-left">
+        <h3>Search for what you need</h3>
+        <input id="homeSearchInput" type="text" placeholder="Search regions, countries, years "><i class="fa-solid fa-magnifying-glass"></i>
+      </div>
+    <div class="search-icons">
+      <span><i class="fa-solid fa-clock"></i><small>Timeframe</small></span>
+      <span><i class="fa-solid fa-chart-line"></i><small>Disease Impact</small></span>
+      <span><i class="fa-solid fa-syringe"></i><small>Coverage</small></span>
+      <span><i class="fa-solid fa-list"></i><small>Scope</small></span>
+    </div>
+      </div>
+    </div>
+  </section>
+<script>
+const input = document.getElementById("homeSearchInput");
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const q = input.value.trim();
+    window.location.href = "statistic.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+  }
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const currentPage = location.pathname.split("/").pop();
+  document.querySelectorAll("nav.menu a").forEach(link => {
+    if (link.getAttribute("href") === currentPage) {
+      link.classList.add("active-page");
+    }
+  });
+});
+</script>
+</body>
+</html>

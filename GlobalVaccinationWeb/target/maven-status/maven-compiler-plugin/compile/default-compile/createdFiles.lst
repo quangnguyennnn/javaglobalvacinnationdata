@@ -1,0 +1,6 @@
+database\VaccinationDatabase.class
+app\Main.class
+app\ExportInfectionJson.class
+app\ExportVaccinationJson.class
+model\VaccinationRecord.class
+database\DBConnection.class

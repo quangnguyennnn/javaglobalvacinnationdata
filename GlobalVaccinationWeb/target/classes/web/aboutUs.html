@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Mission | Global Vaccination Data</title>
+  <link rel="stylesheet" href="./css/aboutUs.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+        <i class="fa-solid fa-globe"></i> Global Vaccination Data
+    </div>
+    <nav class="menu">
+        <a href="index.html">Home</a>
+        <a href="dataFilter.html">Vaccination Rates</a>
+        <a href="statistic.html">Statistic</a>
+        <a href="aboutUs.html">About Us</a>
+        <button class="export-btn">Export Data</button>
+    </nav>
+  </header>
+
+  <main class="content-grid">
+    <section class="left-col">
+      <div class="mission">
+        <h2>Our Mission</h2>
+        <p>
+          To provide transparent, accessible, and unbiased global vaccination data. 
+          Our goal is to empower public health experts, policy makers, journalists, 
+          medical students, communities, and international organizations with our 
+          vaccination data which is easy to use. With our data we wish to help fight 
+          against preventable diseases on a worldwide level.
+        </p>
+      </div>
+
+      <div class="how-to">
+        <h2>How To Use Our Site</h2>
+        <ul>
+          <li>Explore how summarized data on our Home page.</li>
+          <li>Analyze vaccination trends in the Vaccination Rates page.</li>
+          <li>Explore infection rates in the Infection Data page.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="middle-col">
+      <img src="images/global-earth-map-world-geography-image-vector-15022147.png" alt="World Map" class="world-img">
+    </section>
+
+    <section class="right-col">
+      <div class="audience">
+        <h2>Our Audience</h2>
+        <div class="audience-container">
+          <div class="person">
+            <img src="images/thao.png" alt="Thao">
+            <p><strong>Name:</strong> Thao<br>
+            <strong>Occupation:</strong> Final-year Medical Student</p>
+          </div>
+          <div class="person">
+            <img src="images/max.png" alt="Max">
+            <p><strong>Name:</strong> Max<br>
+            <strong>Occupation:</strong> Public Health Researcher</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="team">
+        <h2>Our Team</h2>
+        <table>
+          <tr>
+            <th>Name:</th>
+            <th>Student ID:</th>
+          </tr>
+          <tr>
+            <td>Shivam Sharma</td>
+            <td>s4206429</td>
+          </tr>
+          <tr>
+            <td>Quang Nguyen</td>
+            <td>s4152646</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const currentPage = location.pathname.split("/").pop();
+  document.querySelectorAll("nav.menu a").forEach(link => {
+    if (link.getAttribute("href") === currentPage) {
+      link.classList.add("active-page");
+    }
+  });
+});
+</script>
+</body>
+</html>

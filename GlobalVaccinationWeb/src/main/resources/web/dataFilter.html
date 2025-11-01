@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Infection Comparison | Global Vaccination Data</title>
+  <link rel="stylesheet" href="./css/dataFilter.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+<header class="navbar">
+  <div class="logo">
+    <i class="fa-solid fa-globe"></i> Global Vaccination Data
+  </div>
+  <nav class="menu">
+    <a href="index.html">Home</a>
+    <a href="dataFilter.html" >Vaccination Rates</a>
+    <a href="statistic.html">Statistic</a>
+    <a href="aboutUs.html">About Us</a>
+    <button class="export-btn">Export Data</button>
+  </nav>
+</header>
+
+<main class="stats">
+  <h1>Global Infection Comparison</h1>
+  <p class="subtitle">This page will find countries with the above average infection rates</p>
+
+  <section class="search-bar">
+    <div class="search-input">
+      <span class="icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+      <input type="text" id="searchBox" placeholder="Search" />
+      <span class="close" id="clearSearch"><i class="fa-solid fa-xmark"></i></span>
+    </div>
+
+    <select id="regionSelect">
+      <option value="all">All Regions</option>
+    </select>
+
+    <select id="yearSelect">
+      <option value="all">All Time</option>
+    </select>
+
+    <select id="diseaseSelect">
+      <option value="all">All Infection Types</option>
+    </select>
+
+    <button class="search-btn" id="searchBtn">Search <i class="fa-solid fa-magnifying-glass"></i></button>
+    <button class="filter-btn" id="filterBtn">Filter <i class="fa-solid fa-filter"></i></button>
+  </section>
+
+  <section class="results">
+    <div class="table-header">
+      <h2>Comparison Report</h2>
+      <p id="avgInfo">Global Average for selected infection will appear here.</p>
+
+      <table id="result-table">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Infection Type</th>
+            <th>Year</th>
+            <th>Infection Rate</th>
+            <th>% Above Avg</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+  async function loadInfectionData() {
+    try {
+      const res = await fetch("./data/infection.json");
+      const data = await res.json();
+
+      populateFilters(data);
+      renderTable(data);
+
+      document.getElementById("filterBtn").addEventListener("click", () => filterData(data));
+      document.getElementById("searchBtn").addEventListener("click", () => filterData(data));
+      document.getElementById("clearSearch").addEventListener("click", () => {
+        document.getElementById("searchBox").value = "";
+        renderTable(data);
+      });
+    } catch (err) {
+      console.error("Error loading infection data:", err);
+    }
+  }
+
+  function populateFilters(data) {
+    const regionSelect = document.getElementById("regionSelect");
+    const yearSelect = document.getElementById("yearSelect");
+    const diseaseSelect = document.getElementById("diseaseSelect");
+
+    const regions = [...new Set(data.map(d => d.region))].filter(Boolean).sort();
+    const years = [...new Set(data.map(d => d.year))].sort((a, b) => b - a);
+    const diseases = [...new Set(data.map(d => d.infection_type))].sort();
+
+    regions.forEach(r => {
+      const opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = r;
+      regionSelect.appendChild(opt);
+    });
+
+    years.forEach(y => {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      yearSelect.appendChild(opt);
+    });
+
+    diseases.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      diseaseSelect.appendChild(opt);
+    });
+  }
+
+  function calculateAverage(data, disease) {
+    const filtered = data.filter(d => d.infection_type === disease);
+    if (filtered.length === 0) return 0;
+    const total = filtered.reduce((sum, d) => sum + (d.infection_rate || 0), 0);
+    return total / filtered.length;
+  }
+
+  function filterData(data) {
+    const keyword = document.getElementById("searchBox").value.toLowerCase();
+    const region = document.getElementById("regionSelect").value;
+    const year = document.getElementById("yearSelect").value;
+    const disease = document.getElementById("diseaseSelect").value;
+
+    let filtered = data.filter(item => {
+      const matchKeyword = item.country.toLowerCase().includes(keyword);
+      const matchRegion = region === "all" || item.region === region;
+      const matchYear = year === "all" || item.year == year;
+      const matchDisease = disease === "all" || item.infection_type === disease;
+      return matchKeyword && matchRegion && matchYear && matchDisease;
+    });
+
+    renderTable(filtered, disease);
+  }
+
+  function renderTable(data, selectedDisease = "all") {
+    const tbody = document.querySelector("#result-table tbody");
+    const avgInfo = document.getElementById("avgInfo");
+    tbody.innerHTML = "";
+
+    if (data.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='5'>No data found</td></tr>";
+      avgInfo.textContent = "No data available for this selection.";
+      return;
+    }
+
+    let avg = 0;
+    if (selectedDisease !== "all") {
+      avg = calculateAverage(data, selectedDisease);
+      avgInfo.innerHTML = `Global Average for ${selectedDisease} is: <b>${avg.toFixed(2)} per 100,000</b>`;
+    } else {
+      avgInfo.innerHTML = `Global Average across all diseases shown below.`;
+    }
+
+    data.forEach(row => {
+      const aboveAvg = avg > 0 ? ((row.infection_rate / avg - 1) * 100).toFixed(1) : "N/A";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${row.country}</td>
+        <td>${row.infection_type}</td>
+        <td>${row.year}</td>
+        <td>${row.infection_rate.toFixed(2)}</td>
+        <td>${aboveAvg === "N/A" ? "N/A" : aboveAvg + "%"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", loadInfectionData);
+  </script>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const currentPage = location.pathname.split("/").pop();
+  document.querySelectorAll("nav.menu a").forEach(link => {
+    if (link.getAttribute("href") === currentPage) {
+      link.classList.add("active-page");
+    }
+  });
+});
+</script>
+
+</body>
+</html>
